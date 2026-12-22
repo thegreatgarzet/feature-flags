@@ -1,4 +1,4 @@
-import type { PoolClient } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import { loadMigrations } from './migrations.js';
 import { pool } from './pool.js';
@@ -29,4 +29,24 @@ export function useTestSchema(schema: string): () => PoolClient {
   });
 
   return () => client;
+}
+
+const AS_SAVEPOINT: Record<string, string> = {
+  BEGIN: 'SAVEPOINT request',
+  COMMIT: 'RELEASE SAVEPOINT request',
+  ROLLBACK: 'ROLLBACK TO SAVEPOINT request',
+};
+
+/**
+ * Um pool para testar a API sem gravar nada: usa sempre a conexão do teste e troca as
+ * transações por savepoints, porque a transação de fora precisa ser desfeita no final.
+ */
+export function makeTestPool(getClient: () => PoolClient): Pool {
+  const query = (sql: string, params?: unknown[]) => getClient().query(sql, params);
+  const client = {
+    query: (sql: string, params?: unknown[]) =>
+      query(AS_SAVEPOINT[sql.trim().toUpperCase()] ?? sql, params),
+    release: () => {},
+  };
+  return { query, connect: async () => client } as unknown as Pool;
 }
