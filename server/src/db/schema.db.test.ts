@@ -1,11 +1,8 @@
-import type { PoolClient } from 'pg';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { loadMigrations } from './migrations.js';
-import { pool } from './pool.js';
+import { describe, expect, it } from 'vitest';
+import { useTestSchema } from './testSchema.js';
 
-// Tudo roda em uma transação desfeita no final: nada fica gravado no banco.
 const SCHEMA = 'schema_test';
-let client: PoolClient;
+const getClient = useTestSchema(SCHEMA);
 
 // Códigos de erro do PostgreSQL.
 const NOT_NULL = { code: '23502' };
@@ -13,28 +10,11 @@ const FOREIGN_KEY = { code: '23503' };
 const UNIQUE = { code: '23505' };
 const CHECK = { code: '23514' };
 
-beforeAll(async () => {
-  client = await pool.connect();
-  await client.query('BEGIN');
-  await client.query(`CREATE SCHEMA ${SCHEMA}`);
-  await client.query(`SET LOCAL search_path TO ${SCHEMA}`);
-  for (const { sql } of await loadMigrations()) await client.query(sql);
-});
-
-beforeEach(() => client.query('SAVEPOINT test_start'));
-afterEach(() => client.query('ROLLBACK TO SAVEPOINT test_start'));
-
-afterAll(async () => {
-  await client?.query('ROLLBACK');
-  client?.release();
-  await pool.end();
-});
-
 /** Insere uma linha usando só os campos informados; o resto fica com o padrão do banco. */
 async function insert(table: 'flags' | 'flag_changes', values: Record<string, unknown>) {
   const columns = Object.keys(values);
   const params = columns.map((_, i) => `$${i + 1}`);
-  const { rows } = await client.query(
+  const { rows } = await getClient().query(
     `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${params.join(', ')}) RETURNING *`,
     Object.values(values),
   );
@@ -62,7 +42,7 @@ describe('flags', () => {
 
   it('exige key e name', async () => {
     await expect(insertFlag({ key: null })).rejects.toMatchObject(NOT_NULL);
-    await client.query('ROLLBACK TO SAVEPOINT test_start');
+    await getClient().query('ROLLBACK TO SAVEPOINT test_start');
     await expect(insertFlag({ name: null })).rejects.toMatchObject(NOT_NULL);
   });
 
@@ -124,12 +104,12 @@ describe('flag_changes', () => {
   it('não deixa apagar uma flag que tem histórico', async () => {
     const flag = await insertFlag();
     await insert('flag_changes', { ...change, flag_id: flag.id });
-    const removal = client.query('DELETE FROM flags WHERE id = $1', [flag.id]);
+    const removal = getClient().query('DELETE FROM flags WHERE id = $1', [flag.id]);
     await expect(removal).rejects.toMatchObject(FOREIGN_KEY);
   });
 
   it('tem um índice que começa por flag_id', async () => {
-    const { rows } = await client.query<{ indexdef: string }>(
+    const { rows } = await getClient().query<{ indexdef: string }>(
       `SELECT indexdef FROM pg_indexes WHERE schemaname = $1 AND tablename = 'flag_changes'`,
       [SCHEMA],
     );
@@ -138,7 +118,7 @@ describe('flag_changes', () => {
 });
 
 it('todas as datas guardam o instante com fuso (timestamptz)', async () => {
-  const { rows } = await client.query<{ column_name: string; data_type: string }>(
+  const { rows } = await getClient().query<{ column_name: string; data_type: string }>(
     `SELECT column_name, data_type FROM information_schema.columns
      WHERE table_schema = $1 AND column_name LIKE '%\\_at'`,
     [SCHEMA],

@@ -89,11 +89,11 @@ describe('isFlagActive', () => {
     expect(early.every((u) => isFlagActive(at50, u, NOW))).toBe(true);
   });
 
-  it('esta inativa quando o inicio é amanhã', ()=>{
+  it('esta inativa quando o inicio é amanhã', () => {
     expect(isFlagActive(makeFlag({ startsAt: TOMORROW }), 'ana', NOW)).toBe(false);
-  })
+  });
 
-  it('esta inativa quando arquivada meste instante', ()=>{
-    expect(isFlagActive(makeFlag({archivedAt:NOW}), 'ana', NOW)).toBe(false)
-  })
+  it('esta inativa quando arquivada meste instante', () => {
+    expect(isFlagActive(makeFlag({ archivedAt: NOW }), 'ana', NOW)).toBe(false);
+  });
 });
