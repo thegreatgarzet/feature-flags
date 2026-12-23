@@ -4,9 +4,8 @@ import { withTransaction } from '../db/transaction.js';
 import { isFlagActive } from './evaluate.js';
 import { createFlag, listChanges, listFlags, updateFlag } from './repository.js';
 import { evaluateQuerySchema, flagPatchSchema, newFlagSchema, toFlagPatch } from './schemas.js';
-
-/** Fixo por enquanto. Na etapa 4 (login), virá da sessão. */
-const ACTOR = 'admin';
+import { requireAdmin } from '../auth/middleware.js';
+import { forbiddenFields } from '../auth/permissions.js';
 
 // Se uma rota lançar um erro, o Express 5 o entrega ao errorHandler: não precisa de try/catch.
 export function flagRoutes(pool: Pool): Router {
@@ -17,21 +16,31 @@ export function flagRoutes(pool: Pool): Router {
     res.json(flags);
   });
 
-  router.post('/flags', async (req, res) => {
+  router.post('/flags', requireAdmin, async (req, res) => {
     const newFlagBody = newFlagSchema.parse(req.body);
 
     const createdFlag = await withTransaction(pool, (client) =>
-      createFlag(client, newFlagBody, ACTOR),
+      createFlag(client, newFlagBody, res.locals.role),
     );
 
     res.status(201).json(createdFlag);
   });
 
   router.patch('/flags/:key', async (req, res) => {
-    const patch = toFlagPatch(flagPatchSchema.parse(req.body));
+    const body = flagPatchSchema.parse(req.body);
+    const patch = toFlagPatch(body);
+
+    const forbidden = forbiddenFields(res.locals.role, Object.keys(body));
+
+    if (forbidden.length !== 0) {
+      res
+        .status(403)
+        .json({ error: 'Sem permissão para alterar estes campos.', fields: forbidden });
+      return;
+    }
 
     const updatedFlag = await withTransaction(pool, (client) =>
-      updateFlag(client, req.params.key, patch, ACTOR),
+      updateFlag(client, req.params.key, patch, res.locals.role),
     );
 
     if (updatedFlag === null) {
