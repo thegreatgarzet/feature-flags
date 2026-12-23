@@ -21,9 +21,14 @@ export function changedFields({
   before,
   after,
 }: Pick<FlagChange, 'before' | 'after'>): FieldChange[] {
-  // TODO 6:
-  //   a) sem before (criação), devolva uma lista vazia
-  //   b) percorra HISTORY_FIELDS e fique com os campos em que before e after são diferentes
-  //   c) para cada um, devolva { field, before, after } com os valores daquele campo
-  return [];
+  if (before === null) {
+    return [];
+  }
+  const changes = HISTORY_FIELDS.filter((field) => before[field] !== after[field]).map((field) => ({
+    field,
+    before: before[field],
+    after: after[field],
+  }));
+
+  return changes;
 }

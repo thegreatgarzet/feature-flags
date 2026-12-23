@@ -19,13 +19,14 @@ async function readErrorMessage(response: Response): Promise<string> {
 
 /** Todas as chamadas à API passam por aqui. */
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  // TODO 1:
-  //   a) chame fetch com `/api${path}` e as opções. Ele devolve uma Promise de Response
-  //   b) o fetch NÃO lança erro quando a API responde 403 ou 500: confira response.ok.
-  //      Se for false, lance new ApiError com a mensagem (readErrorMessage) e response.status
-  //   c) a resposta 204 não tem corpo: devolva undefined as T
-  //   d) nos outros casos, devolva o JSON da resposta
-  throw new Error('TODO 1: request');
+  const res = await fetch(`/api${path}`, options);
+  if (!res.ok) {
+    throw new ApiError(await readErrorMessage(res), res.status);
+  }
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return res.json();
 }
 
 const withBody = (method: 'POST' | 'PATCH', body: unknown): RequestInit => ({

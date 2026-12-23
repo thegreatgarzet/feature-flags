@@ -13,18 +13,25 @@ export function FlagsPage() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  // TODO 3a: quando a tela abrir, busque as flags (listFlags) e guarde com setFlags.
-  //   Se der errado, mostre com setError(errorMessage(error)).
-  //   Buscar dados ao abrir é trabalho para o useEffect. A lista vazia no fim, [], faz rodar
-  //   só uma vez: useEffect(() => { ... }, []);
+  useEffect(() => {
+    listFlags()
+      .then((result) => setFlags(result))
+      .catch((error) => setError(errorMessage(error)));
+  }, []);
 
   async function handleToggle(flag: Flag) {
-    // TODO 3b:
-    //   1) limpe o erro anterior
-    //   2) envie só o enabled, com o valor contrário ao atual (updateFlag)
-    //   3) troque na lista a flag antiga pela que a API devolveu. Não altere a lista atual:
-    //      crie outra com map, senão o React não percebe a mudança
-    //   4) se der errado, mostre a mensagem, como no 3a
+    setError(null);
+    try {
+      const updatedFlag = await updateFlag(flag.key, { enabled: !flag.enabled });
+      setFlags((current) => {
+        if (current === null) return null;
+        return current.map((listedFlag) =>
+          listedFlag.key === flag.key ? updatedFlag : listedFlag,
+        );
+      });
+    } catch (error) {
+      setError(errorMessage(error));
+    }
   }
 
   const visible = filterFlags(flags ?? [], search);

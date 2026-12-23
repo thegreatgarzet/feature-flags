@@ -6,7 +6,7 @@ import * as api from '../api/client';
 import { makeFlag } from '../test/fixtures';
 import { FlagsPage } from './FlagsPage';
 
-// Troca só as chamadas à API: estes testes não dependem do request (TODO 1).
+// Troca só as chamadas à API: estes testes não dependem do request.
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof api>()),
   listFlags: vi.fn(),

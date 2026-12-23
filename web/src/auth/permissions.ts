@@ -5,6 +5,13 @@ import type { Session } from '../api/types';
  * quem protege de verdade é a API.
  */
 export function canEdit(session: Session, field: string): boolean {
-  // TODO 4: admin pode tudo; visitante, só o que está em session.visitorFields.
-  return true;
+  if (session.role === 'admin') {
+    return true;
+  }
+
+  if (session.role === 'visitor' && session.visitorFields.includes(field)) {
+    return true;
+  }
+
+  return false;
 }
