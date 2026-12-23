@@ -79,6 +79,16 @@ describe('updateFlag', () => {
     expect(flags.find((flag) => flag.key === 'dark-mode')).toEqual(other);
   });
 
+  it('não registra nada quando o valor enviado é igual ao atual', async () => {
+  const before = await create(); // nasce com enabled: false
+  const after = await updateFlag(getClient(), before.key, { enabled: false }, 'admin');
+
+  expect(after).toEqual(before);
+
+  const changes = await listChanges(getClient(), before.key);
+  expect(changes).toHaveLength(1);
+});
+
   it('consegue limpar uma data com null', async () => {
     const { key } = await create();
     await updateFlag(getClient(), key, { startsAt: START }, 'admin');

@@ -58,6 +58,10 @@ export async function updateFlag(
   if (!before) return null;
   const next = { ...before, ...patch };
 
+  if(JSON.stringify(before) === JSON.stringify(next)){
+    return before;
+  }
+
   const updated = await client.query<Flag>(
     `UPDATE flags
      SET name = $2, description = $3, enabled = $4, rollout_percent = $5,
