@@ -40,3 +40,15 @@ npm --prefix server test
 npm --prefix server run test:db
 npm --prefix web test
 ```
+
+## Deploy
+
+O projeto roda na Vercel, num domínio só: o painel como site estático e a API como função (`vercel.json`).
+Todo dia, a Vercel chama `/api/cron/reset`, que restaura os exemplos.
+
+Os valores de produção ficam em `server/.env.production`, fora do git, e são copiados para as variáveis de ambiente da Vercel. Para criar o arquivo, coloque nele o `DATABASE_URL` da branch `production` do Neon e rode:
+
+```
+npm --prefix server run auth:setup:prod
+npm --prefix server run db:migrate:prod
+```

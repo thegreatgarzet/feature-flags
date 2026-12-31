@@ -4,8 +4,9 @@ import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { hashPassword } from './password.js';
 
-// Pede a senha do admin e grava no .env só o hash dela, mais um segredo para as sessões.
-const ENV_FILE = '.env';
+// Pede a senha do admin e grava no arquivo só o hash dela, mais os segredos das sessões e do
+// reset diário. Usa o .env, ou o arquivo informado: npm run auth:setup:prod usa o de produção.
+const ENV_FILE = process.argv[2] ?? '.env';
 const MIN_LENGTH = 12;
 
 /** Lê uma linha sem mostrar na tela o que está sendo digitado. */
@@ -30,8 +31,8 @@ function askHidden(question: string): Promise<string> {
 const current = await readFile(ENV_FILE, 'utf8').catch(() => '');
 
 if (/^(ADMIN_PASSWORD_HASH|SESSION_SECRET)=/m.test(current)) {
-  console.error('O .env já tem uma senha. Para trocar, apague as linhas ADMIN_PASSWORD_HASH e');
-  console.error('SESSION_SECRET do arquivo e rode este comando de novo.');
+  console.error('O arquivo já tem uma senha. Para trocar, apague as linhas ADMIN_PASSWORD_HASH e');
+  console.error('SESSION_SECRET dele e rode este comando de novo.');
   process.exitCode = 1;
 } else {
   const password = await askHidden('Senha do admin (o texto não aparece): ');
@@ -42,9 +43,10 @@ if (/^(ADMIN_PASSWORD_HASH|SESSION_SECRET)=/m.test(current)) {
     const lines = [
       `ADMIN_PASSWORD_HASH="${await hashPassword(password)}"`,
       `SESSION_SECRET="${randomBytes(32).toString('hex')}"`,
+      `CRON_SECRET="${randomBytes(32).toString('hex')}"`,
     ];
     const separator = current === '' || current.endsWith('\n') ? '' : '\n';
     await appendFile(ENV_FILE, `${separator}${lines.join('\n')}\n`);
-    console.log('Pronto: hash da senha e segredo das sessões gravados no .env.');
+    console.log(`Pronto: hash da senha e segredos gravados no ${ENV_FILE}.`);
   }
 }

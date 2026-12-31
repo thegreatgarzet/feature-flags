@@ -10,7 +10,13 @@ if (!ADMIN_PASSWORD_HASH || !SESSION_SECRET) {
 
 const auth = { passwordHash: ADMIN_PASSWORD_HASH, secret: SESSION_SECRET };
 
-createApp(pool, auth, process.env.CRON_SECRET).listen(port, (error) => {
+const app = createApp(pool, auth, process.env.CRON_SECRET);
+
+// Na Vercel, os pedidos passam por um proxy, que envia o IP do visitante num cabeçalho.
+// Sem isto, req.ip seria o do proxy, e o limite de login valeria para todos juntos.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
+app.listen(port, (error) => {
   if (error) throw error;
   console.log(`API em http://localhost:${port}/api/flags`);
 });

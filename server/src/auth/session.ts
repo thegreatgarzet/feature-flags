@@ -7,7 +7,7 @@ const DURATION_MS = 8 * 60 * 60 * 1000; // 8 horas
 const cookieOptions: CookieOptions = {
   httpOnly: true, // o JavaScript da página não consegue ler
   sameSite: 'strict', // o navegador não envia em pedidos vindos de outros sites
-  secure: process.env.NODE_ENV === 'production', // em produção, só por HTTPS
+  secure: Boolean(process.env.VERCEL), // no ar, só por HTTPS; no seu computador é HTTP
 };
 
 const sign = (text: string, secret: string) => createHmac('sha256', secret).update(text).digest();
