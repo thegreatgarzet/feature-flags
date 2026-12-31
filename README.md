@@ -2,7 +2,9 @@
 
 Painel de feature flags com agendamento, rollout por porcentagem e histórico de mudanças.
 
-Em desenvolvimento.
+**No ar:** [painel](https://feature-flags-joaolopes.vercel.app) · [loja de demonstração](https://feature-flags-joaolopes.vercel.app/shop)
+
+No modo visitante, dá para ligar, desligar, agendar e mudar a porcentagem das flags e ver a loja mudar. Os exemplos são restaurados todo dia.
 
 - `server`: a API (Express e PostgreSQL)
 - `web`: o painel e a loja de demonstração (React)
