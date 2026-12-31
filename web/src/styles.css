@@ -499,3 +499,8 @@ button.confirm {
     transition: none !important;
   }
 }
+
+.top nav {
+  display: flex;
+  gap: 24px;
+}

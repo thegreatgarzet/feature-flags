@@ -10,7 +10,7 @@ if (!ADMIN_PASSWORD_HASH || !SESSION_SECRET) {
 
 const auth = { passwordHash: ADMIN_PASSWORD_HASH, secret: SESSION_SECRET };
 
-createApp(pool, auth).listen(port, (error) => {
+createApp(pool, auth, process.env.CRON_SECRET).listen(port, (error) => {
   if (error) throw error;
   console.log(`API em http://localhost:${port}/api/flags`);
 });

@@ -46,6 +46,10 @@ export const updateFlag = (key: string, patch: FlagPatch) =>
 
 export const listChanges = (key: string) => request<FlagChange[]>(`${flagPath(key)}/changes`);
 
+/** O que está ligado para este usuário: { 'dark-mode': true, ... } */
+export const evaluateFlags = (userId: string) =>
+  request<{ flags: Record<string, boolean> }>(`/evaluate?userId=${encodeURIComponent(userId)}`);
+
 export const getSession = () => request<Session>('/session');
 
 export const login = (password: string) =>

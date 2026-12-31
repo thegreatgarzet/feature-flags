@@ -5,7 +5,7 @@ Painel de feature flags com agendamento, rollout por porcentagem e histórico de
 Em desenvolvimento.
 
 - `server`: a API (Express e PostgreSQL)
-- `web`: o painel (React)
+- `web`: o painel e a loja de demonstração (React)
 
 ## Rodar
 
@@ -25,7 +25,13 @@ npm --prefix server run dev
 npm --prefix web run dev
 ```
 
-O painel abre em http://localhost:5173.
+O painel abre em http://localhost:5173. A loja de demonstração fica em http://localhost:5173/shop.
+
+Para criar os exemplos da loja, apagando todas as flags do banco configurado:
+
+```
+npm --prefix server run demo:reset
+```
 
 ## Testes
 

@@ -11,6 +11,7 @@
     "test:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.db.config.ts",
     "db:migrate": "node --env-file-if-exists=.env --import tsx src/db/migrate.ts",
     "dev": "tsx watch --env-file=.env src/server.ts",
+    "demo:reset": "node --env-file-if-exists=.env --import tsx src/demo/reset.ts",
     "auth:setup": "node --env-file-if-exists=.env --import tsx src/auth/setup.ts"
   },
   "devDependencies": {

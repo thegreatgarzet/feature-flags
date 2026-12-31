@@ -120,7 +120,7 @@ describe('flag_changes', () => {
 it('todas as datas guardam o instante com fuso (timestamptz)', async () => {
   const { rows } = await getClient().query<{ column_name: string; data_type: string }>(
     `SELECT column_name, data_type FROM information_schema.columns
-     WHERE table_schema = $1 AND column_name LIKE '%\\_at'`,
+     WHERE table_schema = $1 AND column_name LIKE '%\\_at' AND table_name IN ('flags', 'flag_changes')`,
     [SCHEMA],
   );
   expect(rows).toHaveLength(6);

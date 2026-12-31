@@ -3,7 +3,11 @@ import { changedFields, type FieldChange } from './changedFields';
 import { formatDate } from './dates';
 
 const ACTIONS = { created: 'Criada', updated: 'Alterada', archived: 'Arquivada' };
-const ACTORS: Record<string, string> = { admin: 'administrador', visitor: 'visitante' };
+const ACTORS: Record<string, string> = {
+  admin: 'administrador',
+  visitor: 'visitante',
+  system: 'sistema',
+};
 const LABELS: Record<FieldChange['field'], string> = {
   name: 'Nome',
   description: 'Descrição',
